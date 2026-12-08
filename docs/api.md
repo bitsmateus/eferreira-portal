@@ -223,8 +223,8 @@ GET  /api/v1/atendimento/consulta/empresa?documento=<CNPJ>&origem=...
 
 1. **`/codigo`** devolve sempre `{ "situacao": "pedido_registrado" }`, exista o
    documento ou não: responder diferente diria a qualquer um quem é cliente do
-   escritório. O código vai para o **e-mail do cadastro** (cliente ativo, com
-   contrato assinado e e-mail), vale 10 minutos, e valem os limites do portal
+   escritório. O código vai para o **e-mail do cadastro** (cliente ativo e com
+   e-mail; contrato assinado deixou de ser exigido em 08/12/2026), vale 10 minutos, e valem os limites do portal
    (um pedido por minuto, três a cada quinze por cliente; dez a cada quinze por
    `origem`).
 2. **`/validar`** devolve `{ "situacao": "confere", "nome": "...",

@@ -20,8 +20,11 @@ o que não está não se implementa.
    partir da sessão do servidor, nunca por um `id` recebido do cliente.
 
 3. **Isolamento por cliente é o requisito número um.** Um cliente enxerga
-   exclusivamente os próprios casos, e apenas **depois que o contrato foi
-   assinado** (Anexo I, 1.d). Antes disso ele não entra. Um cliente ver o caso de
+   exclusivamente os próprios casos. (Até 08/12/2026 isso valia só **depois
+   que o contrato foi assinado** — Anexo I, 1.d. O escritório retirou essa
+   condição para liberar a consulta do andamento processual: hoje basta o
+   cliente estar ativo, com e-mail, e acertar o código. Não recolocar sem
+   pedido do escritório.) Um cliente ver o caso de
    outro não é bug de interface: é incidente de LGPD envolvendo dado de processo
    de terceiro. Existe teste automatizado dedicado a isso e ele nunca é
    flexibilizado.
@@ -312,6 +315,24 @@ o risco é do painel do D4Sign do escritório, não do portal.
 **Enquanto uma dependência não responder: não invente conteúdo para destravar.**
 
 ## Estado atual
+
+**Contrato assinado deixou de ser condição para consultar o andamento**
+(08/12/2026). Decisão do escritório ("optamos por retirar a condição de
+Contrato Assinado pelo Portal, para liberar o acesso ao andamento
+processual"). O código por e-mail sai para todo cliente **ativo e com e-mail**
+— no `/consultar` e no atendimento do WhatsApp (`/api/v1/atendimento/*`) —,
+e a sessão do cliente não exige mais a data do contrato. Pontos mexidos:
+`clienteElegivel` (`acesso-do-cliente.ts`), `acessoVerificado`
+(`acesso-do-atendimento.ts`), `exigirSessaoDeCliente` (`sessao.ts`, que agora
+confere `Cliente.situacao` no lugar do contrato) e `clienteDaSessao`
+(`autorizacao.ts`). O isolamento entre clientes não mudou. No painel, a data
+da assinatura continua sendo registrada (D4Sign/ZapSign ou à mão), mas só
+como informação: etiquetas e filtros viraram "Contrato assinado / pendente",
+e o antigo "Revogar acesso" virou "Apagar a data da assinatura" (derruba a
+sessão aberta, mas não impede novo acesso). **Bloquear alguém = desativar o
+cliente.** Verificado: `tsc`, lint e 609 unitários. Testes de banco ajustados,
+**não rodados** (sem o engine do Prisma nesta sessão). **Falta:** deploy no
+EasyPanel (não é automático).
 
 **Assinatura eletrônica pela ZapSign** (24/11/2026). O escritório trocou a
 D4Sign pela ZapSign, com conta própria (chave, plano e webhook separados dos

@@ -22,9 +22,12 @@ export function EtiquetaDeAcesso({
   acessoLiberado: boolean
   temEmail: boolean
 }) {
+  // `acessoLiberado` aqui é "contrato assinado". Desde 08/12/2026 o contrato
+  // não abre nem fecha o portal (decisão do escritório): quem tem e-mail e
+  // está ativo consulta o andamento. A etiqueta só informa o contrato.
   if (!temEmail) return <Etiqueta tom="erro">Sem e-mail</Etiqueta>
-  if (acessoLiberado) return <Etiqueta tom="ok">Liberado</Etiqueta>
-  return <Etiqueta tom="atencao">Aguardando assinatura</Etiqueta>
+  if (acessoLiberado) return <Etiqueta tom="ok">Contrato assinado</Etiqueta>
+  return <Etiqueta tom="neutra">Contrato pendente</Etiqueta>
 }
 
 /**

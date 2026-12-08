@@ -334,8 +334,8 @@ export async function consultarCep(cep: string): Promise<EnderecoDoCep | null> {
 export type EstadoDaAssinatura = { erro?: string } | undefined
 
 /**
- * Registra a assinatura do contrato — é esta ação que libera o acesso do
- * cliente. Enquanto o token de API do D4Sign não chega (dependência 3.3), é
+ * Registra a assinatura do contrato. Desde 08/12/2026 ela NÃO libera mais o
+ * acesso do cliente (decisão do escritório) — só fica registrada. Enquanto o token de API do D4Sign não chega (dependência 3.3), é
  * o operador quem informa a data que consta no documento assinado.
  */
 export async function registrarAssinaturaDoContrato(

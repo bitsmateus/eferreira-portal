@@ -102,8 +102,9 @@ export async function conferirCodigoDoAtendimento(
  *
  * O código precisa ter sido PEDIDO pela mesma conversa que agora consulta:
  * um código acertado por outra conversa não serve de comprovante para esta.
- * E o cliente continua tendo de estar elegível — desativar ou revogar o
- * acesso fecha a consulta na hora, sem esperar os 30 minutos.
+ * E o cliente continua tendo de estar ativo — desativar o cliente fecha a
+ * consulta na hora, sem esperar os 30 minutos. (Contrato assinado não é mais
+ * exigido desde 08/12/2026, por decisão do escritório.)
  */
 export async function acessoVerificado(
   documento: string,
@@ -119,7 +120,6 @@ export async function acessoVerificado(
       cliente: {
         documento,
         situacao: SituacaoCliente.ATIVO,
-        contratoAssinadoEm: { not: null },
       },
     },
   })

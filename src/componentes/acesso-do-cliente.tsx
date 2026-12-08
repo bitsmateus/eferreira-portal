@@ -42,6 +42,10 @@ function Botao({
  * Desde 15/09/2026, o contrato assinado pela D4Sign preenche isto sozinho —
  * a conferência da assinatura chama a mesma função. Este cartão continua aqui
  * para o contrato assinado EM PAPEL e para corrigir data errada.
+ *
+ * Desde 08/12/2026 a data NÃO abre mais o portal: o escritório liberou a
+ * consulta do andamento antes da assinatura. Quem tem e-mail e está ativo
+ * entra; o cartão só registra o contrato. Bloquear é desativar o cliente.
  */
 export function AcessoDoCliente({
   clienteId,
@@ -98,8 +102,11 @@ export function AcessoDoCliente({
         {!liberado ? (
           <>
             <p className="mb-3 text-[12px] leading-relaxed text-texto-2">
-              O acesso é liberado só depois que o contrato for assinado (Anexo I,
-              1.d). Informe a data que consta no documento assinado.
+              O cliente já consulta o andamento em{' '}
+              <span className="mono">/consultar</span> e pelo WhatsApp, com o CPF
+              ou CNPJ e um código enviado ao e-mail do cadastro — o contrato
+              assinado não é exigido. Quando assinar, informe a data que consta
+              no documento.
             </p>
 
             <form action={registrar} className="flex flex-wrap items-end gap-2">
@@ -117,7 +124,7 @@ export function AcessoDoCliente({
                   className="campo-entrada mono"
                 />
               </div>
-              <Botao>Liberar acesso</Botao>
+              <Botao>Registrar assinatura</Botao>
             </form>
 
             {!temEmail && (
@@ -130,9 +137,9 @@ export function AcessoDoCliente({
         ) : (
           <>
             <p className="mb-3 text-[12px] leading-relaxed text-texto-2">
-              O cliente entra em <span className="mono">/consultar</span> com o
-              CPF ou CNPJ e um código enviado ao e-mail do cadastro. Ele vê apenas
-              os próprios casos.
+              O cliente entra em <span className="mono">/consultar</span> (e pelo
+              WhatsApp) com o CPF ou CNPJ e um código enviado ao e-mail do
+              cadastro. Ele vê apenas os próprios casos.
             </p>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -160,11 +167,12 @@ export function AcessoDoCliente({
                 <form action={revogar}>
                   <input type="hidden" name="confirmacao" value="revogar" />
                   <p className="mb-2 text-[12px] text-texto-2">
-                    Revogar apaga a data da assinatura, encerra a sessão do cliente
+                    Apaga a data da assinatura, encerra a sessão aberta do cliente
                     e invalida os códigos pendentes. Fica registrado na auditoria.
+                    Não impede um novo acesso: para bloquear, desative o cliente.
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Botao variante="fantasma">Confirmar revogação</Botao>
+                    <Botao variante="fantasma">Confirmar</Botao>
                     <button
                       type="button"
                       onClick={() => setConfirmandoRevogacao(false)}
@@ -180,7 +188,7 @@ export function AcessoDoCliente({
                   onClick={() => setConfirmandoRevogacao(true)}
                   className="text-[12px] text-erro underline underline-offset-2"
                 >
-                  Revogar o acesso deste cliente
+                  Apagar a data da assinatura
                 </button>
               )}
             </div>

@@ -79,8 +79,12 @@ describe('filtroDeCasos', () => {
     })
   })
 
-  it('bloqueia o cliente antes da assinatura do contrato (Anexo I, 1.d)', () => {
-    expect(() => filtroDeCasos(clienteSemContrato)).toThrow(SemAutorizacao)
+  // Desde 08/12/2026 o escritório libera a consulta antes da assinatura do
+  // contrato. O que não muda: o cliente continua preso ao PRÓPRIO id.
+  it('sem contrato assinado, o cliente consulta só os próprios casos', () => {
+    expect(filtroDeCasos(clienteSemContrato)).toEqual({
+      AND: [{ OR: [{ clienteId: 'cliente-b' }, { empresaVinculadaId: 'cliente-b' }] }],
+    })
   })
 
   it('bloqueia sessão de cliente sem cliente vinculado', () => {
@@ -141,8 +145,10 @@ describe('filtroDeClientes', () => {
     expect(filtro.AND).toContainEqual({ id: 'cliente-a' })
   })
 
-  it('bloqueia antes da assinatura do contrato', () => {
-    expect(() => filtroDeClientes(clienteSemContrato)).toThrow(SemAutorizacao)
+  it('sem contrato assinado, o cliente só se vê', () => {
+    expect(filtroDeClientes(clienteSemContrato)).toEqual({
+      AND: [{ id: 'cliente-b' }],
+    })
   })
 })
 
@@ -164,8 +170,10 @@ describe('filtroDeAndamentos', () => {
     expect(filtro.AND).toContainEqual({ caso: CASOS_DO_CLIENTE_A })
   })
 
-  it('bloqueia antes da assinatura do contrato', () => {
-    expect(() => filtroDeAndamentos(clienteSemContrato)).toThrow(SemAutorizacao)
+  it('sem contrato assinado, só os andamentos dos próprios casos', () => {
+    expect(filtroDeAndamentos(clienteSemContrato)).toEqual({
+      AND: [{ caso: { OR: [{ clienteId: 'cliente-b' }, { empresaVinculadaId: 'cliente-b' }] } }],
+    })
   })
 })
 
@@ -183,8 +191,10 @@ describe('filtroDeDocumentos', () => {
     expect(filtro.AND).toContainEqual({ clienteId: 'cliente-a' })
   })
 
-  it('bloqueia antes da assinatura do contrato', () => {
-    expect(() => filtroDeDocumentos(clienteSemContrato)).toThrow(SemAutorizacao)
+  it('sem contrato assinado, só os próprios documentos', () => {
+    expect(filtroDeDocumentos(clienteSemContrato)).toEqual({
+      AND: [{ clienteId: 'cliente-b' }],
+    })
   })
 })
 

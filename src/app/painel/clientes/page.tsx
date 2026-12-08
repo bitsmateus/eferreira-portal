@@ -111,7 +111,7 @@ export default async function PaginaDeClientes({
 
               <div className="w-[190px]">
                 <label className="campo-rotulo" htmlFor="acesso">
-                  Acesso ao portal
+                  Contrato
                 </label>
                 <select
                   id="acesso"
@@ -120,8 +120,8 @@ export default async function PaginaDeClientes({
                   className="campo-entrada"
                 >
                   <option value="">Todos</option>
-                  <option value="liberado">Liberado</option>
-                  <option value="aguardando">Aguardando assinatura</option>
+                  <option value="liberado">Contrato assinado</option>
+                  <option value="aguardando">Contrato pendente</option>
                   <option value="sem_email">Sem e-mail no cadastro</option>
                 </select>
               </div>
