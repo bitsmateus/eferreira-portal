@@ -32,7 +32,10 @@ export type SessaoServidor = {
   perfil: PerfilUsuario
   /** Preenchido apenas no perfil CLIENTE. */
   clienteId: string | null
-  /** Anexo I, 1.d: o cliente só entra depois da assinatura do contrato. */
+  /**
+   * Contrato assinado (Anexo I, 1.d). Desde 08/12/2026 é só informação: o
+   * escritório liberou a consulta do andamento antes da assinatura.
+   */
   contratoAssinado: boolean
 }
 
@@ -46,7 +49,7 @@ export function ehEquipe(sessao: SessaoServidor): boolean {
 
 /**
  * Devolve o id do cliente que esta sessão pode enxergar, ou lança.
- * É aqui que o Anexo I, 1.d é aplicado, em um lugar só.
+ * O isolamento por cliente (regra 3) é aplicado aqui, em um lugar só.
  */
 function clienteDaSessao(sessao: SessaoServidor): string {
   if (sessao.perfil !== PerfilUsuario.CLIENTE) {
@@ -55,11 +58,9 @@ function clienteDaSessao(sessao: SessaoServidor): string {
   if (sessao.clienteId === null || sessao.clienteId === '') {
     throw new SemAutorizacao('Sessão de cliente sem cliente vinculado.')
   }
-  if (!sessao.contratoAssinado) {
-    throw new SemAutorizacao(
-      'O acesso do cliente só é liberado após a assinatura do contrato.',
-    )
-  }
+  // `contratoAssinado` deixou de decidir acesso em 08/12/2026 (decisão do
+  // escritório): o cliente consulta o andamento antes de assinar. O isolamento
+  // (só os próprios casos) continua exatamente igual.
   return sessao.clienteId
 }
 

@@ -235,8 +235,8 @@ function descreverFiltroDeCliente(filtros: FiltrosDeCliente): string | null {
   const partes: string[] = []
   if (filtros.tipo === 'FISICA') partes.push('pessoa física')
   if (filtros.tipo === 'JURIDICA') partes.push('pessoa jurídica')
-  if (filtros.acesso === 'liberado') partes.push('acesso liberado')
-  if (filtros.acesso === 'aguardando') partes.push('aguardando assinatura do contrato')
+  if (filtros.acesso === 'liberado') partes.push('contrato assinado')
+  if (filtros.acesso === 'aguardando') partes.push('contrato ainda não assinado')
   if (filtros.acesso === 'sem_email') partes.push('sem e-mail no cadastro')
   if (filtros.casos === 'com') partes.push('com caso vinculado')
   if (filtros.casos === 'sem') partes.push('sem caso vinculado')
@@ -590,15 +590,15 @@ export default async function PaginaDoPainel({
             ]}
           />
           <CardDeRelatorio
-            titulo="Acesso ao portal"
+            titulo="Contrato do cliente"
             linhas={[
               {
-                rotulo: 'Liberado',
+                rotulo: 'Assinado',
                 valor: comAcesso,
                 href: '/painel?secao=clientes&acesso=liberado',
               },
               {
-                rotulo: 'Aguardando assinatura do contrato',
+                rotulo: 'Ainda não assinado',
                 valor: aguardandoAssinaturaDeContrato,
                 href: '/painel?secao=clientes&acesso=aguardando',
               },
@@ -668,8 +668,8 @@ export default async function PaginaDoPainel({
             <h2>Últimos andamentos lançados</h2>
             <span className="ml-auto text-[12px] text-texto-2">
               {comAcesso === 1
-                ? '1 cliente com acesso liberado'
-                : `${comAcesso} clientes com acesso liberado`}
+                ? '1 cliente com contrato assinado'
+                : `${comAcesso} clientes com contrato assinado`}
             </span>
           </div>
           <div className={ultimos.length === 0 ? '' : 'px-[18px] py-5'}>

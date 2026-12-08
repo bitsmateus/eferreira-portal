@@ -15,7 +15,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PerfilUsuario, TipoPessoa } from '@prisma/client'
 
-import { SemAutorizacao, filtroDeAndamentos, type SessaoServidor } from '@/lib/autorizacao'
+import { filtroDeAndamentos, type SessaoServidor } from '@/lib/autorizacao'
 import { meusCasos, meusDocumentos } from '@/lib/area-do-cliente'
 import { criarCaso, esquemaDeCaso, listarCasos, lerFiltrosDeCaso, type DadosDeCaso } from '@/lib/casos'
 import { consultarCasosDaEmpresa, consultarPorDocumento } from '@/lib/consulta-da-api'
@@ -202,8 +202,10 @@ describe('o que a empresa enxerga no portal', () => {
     expect(visiveis.map((a) => a.id)).not.toContain(doOutro.id)
   })
 
-  it('sem contrato assinado a empresa também não entra (Anexo I, 1.d)', () => {
-    expect(() => filtroDeAndamentos(sessaoDeCliente(empresaId, false))).toThrow(SemAutorizacao)
+  it('sem contrato assinado a empresa vê o mesmo, e só o mesmo (08/12/2026)', () => {
+    expect(filtroDeAndamentos(sessaoDeCliente(empresaId, false))).toEqual(
+      filtroDeAndamentos(sessaoDeCliente(empresaId)),
+    )
   })
 })
 

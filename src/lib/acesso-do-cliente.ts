@@ -10,7 +10,7 @@
  * A RESPOSTA É SEMPRE A MESMA
  *
  * Pedir um código devolve o mesmo texto em todos os casos: documento que não
- * existe, cliente sem contrato assinado, cliente sem e-mail, limite de pedidos
+ * existe, cliente desativado, cliente sem e-mail, limite de pedidos
  * estourado, SMTP fora do ar. Distinguir qualquer um deles transformaria esta
  * tela em consulta pública: "este CPF é cliente da E. Ferreira Advogados?" —
  * que é, em si, informação sensível sobre a pessoa.
@@ -153,12 +153,18 @@ export type Origem = {
 type ClienteElegivel = { id: string; nome: string; email: string }
 
 /**
- * Quem pode receber código: cliente que existe, com **contrato assinado**
- * (Anexo I, 1.d), com e-mail no cadastro e **ativo** (item 4 da lista de
- * melhorias — desativar não apaga nada, mas fecha a porta do portal, mesmo
- * padrão de `SituacaoUsuario` para a equipe). Devolve null para todo o resto,
- * sem dizer qual dos quatro motivos — quem chama não deve nem poder
- * distinguir "cliente inativo" de "documento nunca cadastrado".
+ * Quem pode receber código: cliente que existe, com e-mail no cadastro e
+ * **ativo** (item 4 da lista de melhorias — desativar não apaga nada, mas
+ * fecha a porta do portal, mesmo padrão de `SituacaoUsuario` para a equipe).
+ * Devolve null para todo o resto, sem dizer qual dos três motivos — quem
+ * chama não deve nem poder distinguir "cliente inativo" de "documento nunca
+ * cadastrado".
+ *
+ * **Contrato assinado deixou de ser exigido em 08/12/2026**, por decisão do
+ * escritório: o cliente consulta o andamento processual mesmo antes de
+ * assinar (pelo `/consultar` e pelo atendimento do WhatsApp). O código por
+ * e-mail continua sendo a prova de que quem consulta é o dono do documento.
+ * `contratoAssinadoEm` segue gravado, mas só como registro da assinatura.
  */
 async function clienteElegivel(documento: string): Promise<ClienteElegivel | null> {
   const cliente = await prisma.cliente.findUnique({
@@ -167,14 +173,12 @@ async function clienteElegivel(documento: string): Promise<ClienteElegivel | nul
       id: true,
       nome: true,
       email: true,
-      contratoAssinadoEm: true,
       situacao: true,
     },
   })
 
   if (cliente === null) return null
   if (cliente.situacao !== SituacaoCliente.ATIVO) return null
-  if (cliente.contratoAssinadoEm === null) return null
   if (cliente.email === null || cliente.email.trim() === '') return null
 
   return { id: cliente.id, nome: cliente.nome, email: cliente.email.trim() }

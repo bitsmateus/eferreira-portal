@@ -3,6 +3,15 @@
 Sprint 4, entregue em **14/09/2026**. Cobre o Anexo I, itens 1.d e 2.4, e
 fecha o Anexo II, item 3.6.
 
+> **Mudança de 08/12/2026 — o contrato assinado deixou de ser exigido.** Por
+> decisão do escritório, o cliente consulta o andamento processual (no
+> `/consultar` e no atendimento do WhatsApp) mesmo antes de assinar. Basta
+> estar cadastrado, **ativo** e com e-mail; o código por e-mail continua sendo
+> a prova de que quem consulta é o dono do documento, e o isolamento entre
+> clientes (regra 3) não mudou. A data da assinatura segue sendo registrada,
+> mas só como informação. Para bloquear alguém, desative o cliente. O texto
+> abaixo descreve o desenho original e fica como histórico.
+
 ---
 
 ## O caminho do cliente, em quatro passos

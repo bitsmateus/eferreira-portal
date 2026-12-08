@@ -21,7 +21,7 @@ import { ESTADO_INICIAL, type EstadoDaConsulta } from './estado'
  * responderia, para qualquer um, se aquele CPF é cliente deste escritório.
  */
 const AVISO_NEUTRO =
-  `Se o CPF ou CNPJ estiver cadastrado e o contrato já tiver sido assinado, ` +
+  `Se o CPF ou CNPJ estiver cadastrado, ` +
   `um código foi enviado para o e-mail do cadastro. Ele vale por ` +
   `${MINUTOS_DE_VALIDADE} minutos.`
 

@@ -263,10 +263,12 @@ describe('colar o id alheio na URL não abre nada', () => {
   })
 })
 
-describe('o contrato assinado é o gatilho (Anexo I, 1.d)', () => {
-  it('sem contrato assinado, a sessão não consulta nada', async () => {
+// Desde 08/12/2026 o escritório libera a consulta do andamento antes da
+// assinatura do contrato. O isolamento (regra 3) continua inteiro.
+describe('a sessão do cliente, com ou sem contrato assinado', () => {
+  it('sem contrato assinado, a sessão consulta só os próprios casos', async () => {
     const semContrato = { ...sessaoDoCliente(a), contratoAssinado: false }
-    await expect(meusCasos(semContrato)).rejects.toBeInstanceOf(SemAutorizacao)
+    expect(await meusCasos(semContrato)).toEqual(await meusCasos(sessaoDoCliente(a)))
   })
 
   it('sessão de cliente sem vínculo também não', async () => {
@@ -346,15 +348,14 @@ describe('entrada por código enviado ao e-mail', () => {
     expect(legitima.situacao).toBe('confere')
   })
 
-  it('cliente sem contrato assinado não recebe código nenhum', async () => {
+  it('cliente sem contrato assinado também recebe o código (08/12/2026)', async () => {
     await prisma.cliente.update({
       where: { id: a.clienteId },
       data: { contratoAssinadoEm: null },
     })
 
-    enviados.length = 0
-    await pedirCodigo(DOCUMENTO_A, { enderecoIp: '198.51.100.12' })
-    expect(enviados).toHaveLength(0)
+    const codigo = await pedirCodigoComJanelaLimpa(DOCUMENTO_A, a.clienteId, '198.51.100.12')
+    expect((await conferirCodigo(DOCUMENTO_A, codigo)).situacao).toBe('confere')
 
     await prisma.cliente.update({
       where: { id: a.clienteId },
@@ -404,7 +405,7 @@ describe('entrada por código enviado ao e-mail', () => {
 // ---------------------------------------------------------------------------
 
 describe('o operador registra e revoga a assinatura', () => {
-  it('registrar libera; revogar corta na hora', async () => {
+  it('registrar grava a data; revogar apaga a data e derruba a sessão aberta', async () => {
     await prisma.cliente.update({
       where: { id: a.clienteId },
       data: { contratoAssinadoEm: null },
@@ -441,10 +442,9 @@ describe('o operador registra e revoga a assinatura', () => {
     })
     expect(usuario?.situacao).toBe(SituacaoUsuario.INATIVO)
 
-    // E não há mais como pedir código.
-    enviados.length = 0
-    await pedirCodigo(DOCUMENTO_A, { enderecoIp: '198.51.100.15' })
-    expect(enviados).toHaveLength(0)
+    // Desde 08/12/2026 apagar a data não bloqueia um novo acesso: o contrato
+    // deixou de ser condição. Bloquear é desativar o cliente — coberto em
+    // `situacao-do-cliente.teste.ts`.
   })
 
   it('cadastro sem e-mail não vira acesso liberado', async () => {
