@@ -184,7 +184,7 @@ export async function conferirAssinaturaDoEnvio(
   if (resultado.situacao === 'assinado') {
     return {
       mensagem: resultado.acessoLiberado
-        ? 'Assinado. O PDF está na pasta do cliente e o acesso ao portal foi liberado.'
+        ? 'Assinado. O PDF está na pasta do cliente e a data da assinatura do contrato foi registrada.'
         : 'Assinado. O PDF assinado está na pasta do cliente.',
     }
   }

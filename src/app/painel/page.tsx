@@ -32,6 +32,7 @@ import {
   type FiltrosDeCaso,
 } from '@/lib/casos'
 import {
+  CLIENTE_COM_ACESSO_AO_PORTAL,
   contarClientes,
   lerFiltrosDeCliente,
   listarClientes,
@@ -236,7 +237,6 @@ function descreverFiltroDeCliente(filtros: FiltrosDeCliente): string | null {
   if (filtros.tipo === 'FISICA') partes.push('pessoa física')
   if (filtros.tipo === 'JURIDICA') partes.push('pessoa jurídica')
   if (filtros.acesso === 'liberado') partes.push('acesso liberado')
-  if (filtros.acesso === 'aguardando') partes.push('aguardando assinatura do contrato')
   if (filtros.acesso === 'sem_email') partes.push('sem e-mail no cadastro')
   if (filtros.casos === 'com') partes.push('com caso vinculado')
   if (filtros.casos === 'sem') partes.push('sem caso vinculado')
@@ -486,7 +486,6 @@ export default async function PaginaDoPainel({
     ultimos,
     clientesPF,
     clientesPJ,
-    aguardandoAssinaturaDeContrato,
     casosEmAndamento,
     casosArquivados,
     casosSemResponsavel,
@@ -501,13 +500,12 @@ export default async function PaginaDoPainel({
       where: filtroDeClientes(sessao, { OR: [{ email: null }, { email: '' }] }),
     }),
     prisma.cliente.count({
-      where: filtroDeClientes(sessao, { contratoAssinadoEm: { not: null } }),
+      where: filtroDeClientes(sessao, CLIENTE_COM_ACESSO_AO_PORTAL),
     }),
     contarAndamentos(sessao),
     listarUltimosAndamentos(sessao),
     prisma.cliente.count({ where: filtroDeClientes(sessao, { tipoPessoa: TipoPessoa.FISICA }) }),
     prisma.cliente.count({ where: filtroDeClientes(sessao, { tipoPessoa: TipoPessoa.JURIDICA }) }),
-    prisma.cliente.count({ where: filtroDeClientes(sessao, { contratoAssinadoEm: null }) }),
     prisma.caso.count({ where: filtroDeCasos(sessao, { situacao: SituacaoCaso.EM_ANDAMENTO }) }),
     prisma.caso.count({ where: filtroDeCasos(sessao, { situacao: SituacaoCaso.ARQUIVADO }) }),
     prisma.caso.count({ where: filtroDeCasos(sessao, { responsavelId: null }) }),
@@ -596,11 +594,6 @@ export default async function PaginaDoPainel({
                 rotulo: 'Liberado',
                 valor: comAcesso,
                 href: '/painel?secao=clientes&acesso=liberado',
-              },
-              {
-                rotulo: 'Aguardando assinatura do contrato',
-                valor: aguardandoAssinaturaDeContrato,
-                href: '/painel?secao=clientes&acesso=aguardando',
               },
               {
                 rotulo: 'Sem e-mail no cadastro',

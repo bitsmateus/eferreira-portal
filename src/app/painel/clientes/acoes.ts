@@ -6,7 +6,6 @@ import { SituacaoCliente, TipoPessoa } from '@prisma/client'
 
 import {
   registrarAssinatura,
-  revogarAcesso,
   validarAssinatura,
 } from '@/lib/assinatura'
 import {
@@ -367,36 +366,6 @@ export async function registrarAssinaturaDoContrato(
         'Este cadastro não tem e-mail, e é por e-mail que o código de acesso ' +
         'chega. Preencha o e-mail antes de registrar a assinatura.',
     }
-  }
-
-  revalidatePath('/painel/clientes')
-  revalidatePath(`/painel/clientes/${clienteId}`)
-  return undefined
-}
-
-/** Desfaz o gatilho: o cliente deixa de entrar, na hora. */
-export async function revogarAcessoDoCliente(
-  clienteId: string,
-  _estado: EstadoDaAssinatura,
-  dados: FormData,
-): Promise<EstadoDaAssinatura> {
-  const sessao = await exigirSessaoDaEquipe()
-
-  // A tela pede confirmação antes de mostrar este botão; o campo abaixo é a
-  // confirmação viajando junto. Cortar um acesso por clique perdido seria
-  // deixar um cliente sem consulta sem ninguém perceber.
-  if (texto(dados, 'confirmacao') !== 'revogar') {
-    return { erro: 'Revogação não confirmada.' }
-  }
-
-  const resultado = await revogarAcesso(
-    sessao,
-    clienteId,
-    await emailDaSessao(sessao),
-  )
-
-  if (resultado.situacao === 'cliente_nao_encontrado') {
-    return { erro: 'Cliente não encontrado.' }
   }
 
   revalidatePath('/painel/clientes')

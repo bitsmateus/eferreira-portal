@@ -287,6 +287,18 @@ describe('montarLinha', () => {
   it('trata e-mail em branco como ausência de e-mail', () => {
     expect(montarLinha({ ...base, email: '' }).temEmail).toBe(false)
   })
+
+  // Pedido do escritório, 10/12/2026: o contrato assinado deixou de ser
+  // condição para consultar o portal.
+  it('libera o acesso sem contrato assinado, se o cliente tem e-mail e está ativo', () => {
+    expect(montarLinha({ ...base, contratoAssinadoEm: null }).acessoLiberado).toBe(true)
+  })
+
+  it('cliente inativo não tem acesso, mesmo com e-mail e contrato', () => {
+    expect(
+      montarLinha({ ...base, situacao: SituacaoCliente.INATIVO }).acessoLiberado,
+    ).toBe(false)
+  })
 })
 
 describe('normalizarParaBusca — busca por nome sem acento', () => {

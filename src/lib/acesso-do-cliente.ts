@@ -153,12 +153,16 @@ export type Origem = {
 type ClienteElegivel = { id: string; nome: string; email: string }
 
 /**
- * Quem pode receber código: cliente que existe, com **contrato assinado**
- * (Anexo I, 1.d), com e-mail no cadastro e **ativo** (item 4 da lista de
- * melhorias — desativar não apaga nada, mas fecha a porta do portal, mesmo
- * padrão de `SituacaoUsuario` para a equipe). Devolve null para todo o resto,
- * sem dizer qual dos quatro motivos — quem chama não deve nem poder
- * distinguir "cliente inativo" de "documento nunca cadastrado".
+ * Quem pode receber código: cliente que existe, com e-mail no cadastro e
+ * **ativo** (item 4 da lista de melhorias — desativar não apaga nada, mas
+ * fecha a porta do portal, mesmo padrão de `SituacaoUsuario` para a equipe).
+ * Devolve null para todo o resto, sem dizer qual dos motivos — quem chama não
+ * deve nem poder distinguir "cliente inativo" de "documento nunca cadastrado".
+ *
+ * O contrato assinado (Anexo I, 1.d) DEIXOU de ser condição em 10/12/2026, a
+ * pedido do escritório ("optamos por retirar a condição de Contrato Assinado
+ * pelo Portal, para liberar o acesso ao andamento processual"). A data da
+ * assinatura continua sendo registrada, mas só como informação.
  */
 async function clienteElegivel(documento: string): Promise<ClienteElegivel | null> {
   const cliente = await prisma.cliente.findUnique({
@@ -167,14 +171,12 @@ async function clienteElegivel(documento: string): Promise<ClienteElegivel | nul
       id: true,
       nome: true,
       email: true,
-      contratoAssinadoEm: true,
       situacao: true,
     },
   })
 
   if (cliente === null) return null
   if (cliente.situacao !== SituacaoCliente.ATIVO) return null
-  if (cliente.contratoAssinadoEm === null) return null
   if (cliente.email === null || cliente.email.trim() === '') return null
 
   return { id: cliente.id, nome: cliente.nome, email: cliente.email.trim() }

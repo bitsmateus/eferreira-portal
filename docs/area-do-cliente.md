@@ -3,6 +3,17 @@
 Sprint 4, entregue em **14/09/2026**. Cobre o Anexo I, itens 1.d e 2.4, e
 fecha o Anexo II, item 3.6.
 
+> **Mudança de 10/12/2026 — o contrato assinado deixou de ser condição.**
+> Pedido do escritório (Larissa, no grupo do WhatsApp): "Optamos por retirar a
+> condição de Contrato Assinado pelo Portal, para liberar o acesso ao
+> andamento processual." Desde então entra no portal todo cliente **ativo com
+> e-mail no cadastro**, assinado ou não. A data da assinatura continua sendo
+> registrada (à mão ou pela assinatura eletrônica), só como informação. Quem
+> fecha a porta agora é **Desativar cliente** — a antiga "revogação", que só
+> apagava a data, saiu. O isolamento entre clientes (regra 3) não mudou: cada
+> um vê só os próprios casos. O que segue abaixo sobre o "gatilho" é o
+> histórico de como era até essa data.
+
 ---
 
 ## O caminho do cliente, em quatro passos

@@ -1157,8 +1157,9 @@ async function arquivarAssinado(
     throw erro
   }
 
-  // O gatilho do Anexo I, 1.d, finalmente automático: contrato assinado
-  // libera o acesso do cliente sem ninguém digitar data nenhuma.
+  // Contrato assinado registra a data sozinho, sem ninguém digitar nada.
+  // Desde 10/12/2026 essa data é só informação: o portal não depende mais
+  // dela (o nome `acessoLiberado` ficou por compatibilidade).
   let acessoLiberado = false
   if (envio.documento.tipo === TipoDocumento.CONTRATO) {
     const resultado = await registrarAssinatura(

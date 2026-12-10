@@ -4,7 +4,7 @@
  * chave de API, em nome de uma conversa.
  *
  * Nada de lógica nova de código aqui: `pedirCodigo` e `conferirCodigo`, de
- * `acesso-do-cliente.ts`, fazem tudo — elegibilidade (contrato assinado,
+ * `acesso-do-cliente.ts`, fazem tudo — elegibilidade (cliente
  * ativo, com e-mail), limites, hash, validade, cinco tentativas, auditoria e
  * resposta sempre igual. Este arquivo só acrescenta duas coisas:
  *
@@ -119,7 +119,6 @@ export async function acessoVerificado(
       cliente: {
         documento,
         situacao: SituacaoCliente.ATIVO,
-        contratoAssinadoEm: { not: null },
       },
     },
   })

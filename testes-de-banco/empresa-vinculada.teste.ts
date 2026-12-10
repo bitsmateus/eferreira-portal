@@ -15,7 +15,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { PerfilUsuario, TipoPessoa } from '@prisma/client'
 
-import { SemAutorizacao, filtroDeAndamentos, type SessaoServidor } from '@/lib/autorizacao'
+import { filtroDeAndamentos, type SessaoServidor } from '@/lib/autorizacao'
 import { meusCasos, meusDocumentos } from '@/lib/area-do-cliente'
 import { criarCaso, esquemaDeCaso, listarCasos, lerFiltrosDeCaso, type DadosDeCaso } from '@/lib/casos'
 import { consultarCasosDaEmpresa, consultarPorDocumento } from '@/lib/consulta-da-api'
@@ -202,8 +202,11 @@ describe('o que a empresa enxerga no portal', () => {
     expect(visiveis.map((a) => a.id)).not.toContain(doOutro.id)
   })
 
-  it('sem contrato assinado a empresa também não entra (Anexo I, 1.d)', () => {
-    expect(() => filtroDeAndamentos(sessaoDeCliente(empresaId, false))).toThrow(SemAutorizacao)
+  // O contrato assinado deixou de ser condição em 10/12/2026 (pedido do
+  // escritório): sem ele, a empresa entra — e continua só com o que é dela.
+  it('sem contrato assinado a empresa vê só os casos ligados a ela', async () => {
+    const casos = await meusCasos(sessaoDeCliente(empresaId, false))
+    expect(casos.map((caso) => caso.id)).toEqual([casoLigadoId])
   })
 })
 

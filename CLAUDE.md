@@ -20,11 +20,11 @@ o que não está não se implementa.
    partir da sessão do servidor, nunca por um `id` recebido do cliente.
 
 3. **Isolamento por cliente é o requisito número um.** Um cliente enxerga
-   exclusivamente os próprios casos, e apenas **depois que o contrato foi
-   assinado** (Anexo I, 1.d). Antes disso ele não entra. Um cliente ver o caso de
-   outro não é bug de interface: é incidente de LGPD envolvendo dado de processo
-   de terceiro. Existe teste automatizado dedicado a isso e ele nunca é
-   flexibilizado.
+   exclusivamente os próprios casos. Um cliente ver o caso de outro não é bug
+   de interface: é incidente de LGPD envolvendo dado de processo de terceiro.
+   Existe teste automatizado dedicado a isso e ele nunca é flexibilizado.
+   (Até 10/12/2026 o cliente só entrava **depois da assinatura do contrato**,
+   Anexo I, 1.d; o escritório retirou essa condição — ver "Estado atual".)
 
 4. **CPF ou CNPJ é a chave de identificação em todo o sistema** (Anexo I, 1.e e
    2.1). Validação com **dígito verificador**, não apenas máscara. Armazenar
@@ -312,6 +312,21 @@ o risco é do painel do D4Sign do escritório, não do portal.
 **Enquanto uma dependência não responder: não invente conteúdo para destravar.**
 
 ## Estado atual
+
+**O contrato assinado deixou de ser condição para o portal** (10/12/2026).
+Pedido do escritório no grupo do WhatsApp: "Optamos por retirar a condição de
+Contrato Assinado pelo Portal, para liberar o acesso ao andamento processual".
+Agora entra todo cliente **ativo com e-mail** (`clienteElegivel`,
+`exigirSessaoDeCliente`, `filtroDe*` e o atendimento por IA deixaram de olhar
+`contratoAssinadoEm`). A data da assinatura continua registrada, só como
+informação (cartão "Acesso do cliente", assinatura eletrônica, API). Fechar o
+acesso = **Desativar cliente** (a sessão aberta cai na próxima requisição,
+porque `exigirSessaoDeCliente` agora confere a situação do cliente); a antiga
+"Revogar o acesso", que só apagava a data, saiu. Filtro e indicador
+"Aguardando assinatura" saíram do painel. O isolamento não mudou e continua
+testado contra o banco. Verificado: `tsc`, lint, 612 unitários e 227 de banco
+(as 2 falhas restantes são só falta de MinIO na sessão). **Falta:** deploy no
+EasyPanel (não é automático).
 
 **Assinatura eletrônica pela ZapSign** (24/11/2026). O escritório trocou a
 D4Sign pela ZapSign, com conta própria (chave, plano e webhook separados dos

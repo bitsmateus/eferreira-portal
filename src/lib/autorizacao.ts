@@ -32,7 +32,10 @@ export type SessaoServidor = {
   perfil: PerfilUsuario
   /** Preenchido apenas no perfil CLIENTE. */
   clienteId: string | null
-  /** Anexo I, 1.d: o cliente só entra depois da assinatura do contrato. */
+  /**
+   * Só informativo desde 10/12/2026: o escritório retirou a condição de
+   * contrato assinado para o cliente consultar o portal. Não decide acesso.
+   */
   contratoAssinado: boolean
 }
 
@@ -46,7 +49,10 @@ export function ehEquipe(sessao: SessaoServidor): boolean {
 
 /**
  * Devolve o id do cliente que esta sessão pode enxergar, ou lança.
- * É aqui que o Anexo I, 1.d é aplicado, em um lugar só.
+ *
+ * Até 10/12/2026 era aqui que se exigia o contrato assinado (Anexo I, 1.d);
+ * o escritório retirou essa condição. Quem fecha a porta agora é a situação
+ * do cliente, conferida no banco por `exigirSessaoDeCliente`.
  */
 function clienteDaSessao(sessao: SessaoServidor): string {
   if (sessao.perfil !== PerfilUsuario.CLIENTE) {
@@ -54,11 +60,6 @@ function clienteDaSessao(sessao: SessaoServidor): string {
   }
   if (sessao.clienteId === null || sessao.clienteId === '') {
     throw new SemAutorizacao('Sessão de cliente sem cliente vinculado.')
-  }
-  if (!sessao.contratoAssinado) {
-    throw new SemAutorizacao(
-      'O acesso do cliente só é liberado após a assinatura do contrato.',
-    )
   }
   return sessao.clienteId
 }

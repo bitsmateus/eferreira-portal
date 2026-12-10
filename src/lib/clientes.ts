@@ -362,8 +362,11 @@ function condicaoDaBusca(busca: Busca): Prisma.ClienteWhereInput | undefined {
 export type FiltrosDeCliente = {
   /** '' = todos. */
   tipo: '' | 'FISICA' | 'JURIDICA'
-  /** '' = todos; 'liberado'/'aguardando' pelo contrato; 'sem_email' é o furo. */
-  acesso: '' | 'liberado' | 'aguardando' | 'sem_email'
+  /**
+   * '' = todos; 'liberado' = ativo com e-mail (desde 10/12/2026 o contrato
+   * assinado não conta mais); 'sem_email' é o furo.
+   */
+  acesso: '' | 'liberado' | 'sem_email'
   /** '' = todos; 'com'/'sem' casos vinculados. */
   casos: '' | 'com' | 'sem'
   /** '' = todos. Item 4 da lista de melhorias: desativar cliente por engano. */
@@ -386,7 +389,7 @@ export function lerFiltrosDeCliente(
 
   return {
     tipo: dentro(entrada['tipo'], ['FISICA', 'JURIDICA'] as const),
-    acesso: dentro(entrada['acesso'], ['liberado', 'aguardando', 'sem_email'] as const),
+    acesso: dentro(entrada['acesso'], ['liberado', 'sem_email'] as const),
     casos: dentro(entrada['casos'], ['com', 'sem'] as const),
     situacao: dentro(entrada['situacao'], ['ativo', 'inativo'] as const),
   }
@@ -401,6 +404,16 @@ export function algumFiltroDeClienteAtivo(filtros: FiltrosDeCliente): boolean {
   )
 }
 
+/**
+ * Quem consegue entrar no portal: cliente ATIVO com e-mail — a mesma regra de
+ * `clienteElegivel`, em `acesso-do-cliente.ts`. O contrato assinado deixou de
+ * ser condição em 10/12/2026, a pedido do escritório.
+ */
+export const CLIENTE_COM_ACESSO_AO_PORTAL = {
+  situacao: SituacaoCliente.ATIVO,
+  AND: [{ email: { not: null } }, { NOT: { email: '' } }],
+} satisfies Prisma.ClienteWhereInput
+
 /** Traduz os filtros em condição do Prisma. Pura: dá para testar sem banco. */
 export function condicaoDosFiltrosDeCliente(
   filtros: FiltrosDeCliente,
@@ -412,9 +425,7 @@ export function condicaoDosFiltrosDeCliente(
   }
 
   if (filtros.acesso === 'liberado') {
-    condicoes.push({ contratoAssinadoEm: { not: null } })
-  } else if (filtros.acesso === 'aguardando') {
-    condicoes.push({ contratoAssinadoEm: null })
+    condicoes.push(CLIENTE_COM_ACESSO_AO_PORTAL)
   } else if (filtros.acesso === 'sem_email') {
     // Sem e-mail o código de acesso não tem para onde ir: é a lista de quem
     // nunca vai conseguir entrar enquanto ficar assim.
@@ -494,7 +505,10 @@ export function montarLinha(cliente: ClienteResumido): LinhaDeCliente {
     quantidadeDeCasos: cliente._count.casos,
     ultimoAndamentoEm: ultimo,
     temEmail: cliente.email !== null && cliente.email !== '',
-    acessoLiberado: cliente.contratoAssinadoEm !== null,
+    acessoLiberado:
+      cliente.situacao === SituacaoCliente.ATIVO &&
+      cliente.email !== null &&
+      cliente.email !== '',
     situacao: cliente.situacao,
   }
 }

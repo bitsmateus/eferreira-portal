@@ -6,7 +6,7 @@
  * recebido do navegador.
  */
 
-import { PerfilUsuario, SituacaoUsuario } from '@prisma/client'
+import { PerfilUsuario, SituacaoCliente, SituacaoUsuario } from '@prisma/client'
 
 import { auth } from '@/auth'
 import { SemAutorizacao, type SessaoServidor, exigirEquipe } from '@/lib/autorizacao'
@@ -70,7 +70,7 @@ export async function exigirSessaoDeCliente(): Promise<SessaoDeCliente> {
       situacao: true,
       perfil: true,
       clienteId: true,
-      cliente: { select: { id: true, nome: true, contratoAssinadoEm: true } },
+      cliente: { select: { id: true, nome: true, situacao: true } },
     },
   })
 
@@ -83,11 +83,11 @@ export async function exigirSessaoDeCliente(): Promise<SessaoDeCliente> {
     throw new SemAutorizacao('Acesso encerrado. Entre de novo para consultar.')
   }
 
-  // Anexo I, 1.d, conferido na fonte e não no cookie.
-  if (usuario.cliente.contratoAssinadoEm === null) {
-    throw new SemAutorizacao(
-      'O acesso do cliente só é liberado após a assinatura do contrato.',
-    )
+  // Cliente desativado perde a sessão na próxima requisição, conferido na
+  // fonte e não no cookie. O contrato assinado deixou de ser condição em
+  // 10/12/2026, a pedido do escritório (ver `clienteElegivel`).
+  if (usuario.cliente.situacao !== SituacaoCliente.ATIVO) {
+    throw new SemAutorizacao('Acesso encerrado. Fale com o escritório.')
   }
 
   return {

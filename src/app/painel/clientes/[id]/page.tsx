@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { TipoPessoa } from '@prisma/client'
+import { SituacaoCliente, TipoPessoa } from '@prisma/client'
 
 import { AcessoDoCliente } from '@/componentes/acesso-do-cliente'
 import { AlternarSituacaoDoClienteBotao } from '@/componentes/alternar-situacao-do-cliente-botao'
@@ -61,7 +61,10 @@ export default async function PaginaDaFichaDoCliente({
   const ehPessoaJuridica = cliente.tipoPessoa === TipoPessoa.JURIDICA
 
   const temEmail = cliente.email !== null && cliente.email !== ''
-  const acessoLiberado = cliente.contratoAssinadoEm !== null
+  // Desde 10/12/2026 o contrato assinado não é mais condição (pedido do
+  // escritório): entra o cliente ativo com e-mail.
+  const ativo = cliente.situacao === SituacaoCliente.ATIVO
+  const acessoLiberado = ativo && temEmail
 
   return (
     <>
@@ -316,6 +319,7 @@ export default async function PaginaDaFichaDoCliente({
             <AcessoDoCliente
               clienteId={cliente.id}
               temEmail={temEmail}
+              ativo={ativo}
               assinadoEmIso={
                 cliente.contratoAssinadoEm === null
                   ? null

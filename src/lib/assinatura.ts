@@ -1,6 +1,14 @@
 /**
- * O gatilho do Anexo I, 1.d: **só depois que o contrato é assinado** o cliente
- * entra no portal.
+ * A data da assinatura do contrato (Anexo I, 1.d).
+ *
+ * **Desde 10/12/2026 ela não abre nem fecha o portal**: o escritório retirou a
+ * condição de contrato assinado para o cliente consultar o andamento
+ * ("optamos por retirar a condição de Contrato Assinado pelo Portal"). Quem
+ * entra é o cliente ATIVO com e-mail (`clienteElegivel`), e quem fecha a porta
+ * é "Desativar cliente". A data continua registrada, como informação — e por
+ * isso a antiga "revogação", que só apagava a data, saiu.
+ *
+ * O texto abaixo é o histórico de antes dessa decisão:
  *
  * Até aqui o sistema perguntava isso em três telas e não tinha onde responder:
  * `contratoAssinadoEm` era lido e nunca escrito, e portanto nenhum cliente
@@ -15,7 +23,7 @@
  * não serve de prova. As duas passam pela auditoria.
  */
 
-import { AcaoAuditoria, PerfilUsuario, SituacaoUsuario } from '@prisma/client'
+import { AcaoAuditoria } from '@prisma/client'
 import { z } from 'zod'
 
 import { exigirEquipe, filtroDeClientes, type SessaoServidor } from '@/lib/autorizacao'
@@ -123,70 +131,4 @@ export async function registrarAssinatura(
   })
 
   return { situacao: 'registrada' }
-}
-
-export type ResultadoDeRevogacao =
-  | { situacao: 'revogado' }
-  | { situacao: 'cliente_nao_encontrado' }
-
-/**
- * Desfaz o gatilho: o cliente deixa de entrar.
- *
- * Existe porque erro de digitação acontece e porque, em LGPD, a capacidade de
- * cortar um acesso é tão obrigatória quanto a de concedê-lo. Três coisas
- * precisam cair juntas, ou o acesso sobrevive à revogação:
- *
- *  1. a data do gatilho;
- *  2. o usuário de perfil CLIENTE, que passa a INATIVO;
- *  3. os códigos ainda válidos, que viram pó.
- *
- * A sessão já emitida é conferida contra o banco a cada requisição
- * (`exigirSessaoDeCliente`), então ela também morre na hora — o `contratoAssinado`
- * gravado no cookie não vale nada sozinho.
- */
-export async function revogarAcesso(
-  sessao: SessaoServidor,
-  clienteId: string,
-  emailDoAutor: string | null,
-): Promise<ResultadoDeRevogacao> {
-  exigirEquipe(sessao)
-
-  const cliente = await prisma.cliente.findFirst({
-    where: filtroDeClientes(sessao, { id: clienteId }),
-    select: { id: true, contratoAssinadoEm: true },
-  })
-  if (cliente === null) return { situacao: 'cliente_nao_encontrado' }
-
-  const agora = new Date()
-
-  await prisma.$transaction([
-    prisma.cliente.update({
-      where: { id: cliente.id },
-      data: { contratoAssinadoEm: null },
-    }),
-    prisma.usuario.updateMany({
-      where: { clienteId: cliente.id, perfil: PerfilUsuario.CLIENTE },
-      data: { situacao: SituacaoUsuario.INATIVO },
-    }),
-    prisma.codigoDeAcesso.updateMany({
-      where: { clienteId: cliente.id, usadoEm: null, invalidadoEm: null },
-      data: { invalidadoEm: agora },
-    }),
-  ])
-
-  await registrarAuditoria({
-    usuarioId: sessao.usuarioId,
-    usuarioEmail: emailDoAutor,
-    acao: AcaoAuditoria.ATUALIZACAO,
-    entidade: 'cliente',
-    entidadeId: cliente.id,
-    detalhes: {
-      campo: 'contratoAssinadoEm',
-      de: cliente.contratoAssinadoEm?.toISOString() ?? null,
-      para: null,
-      efeito: 'acesso_do_cliente_revogado',
-    },
-  })
-
-  return { situacao: 'revogado' }
 }

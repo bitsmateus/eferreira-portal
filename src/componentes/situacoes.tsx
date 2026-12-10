@@ -9,7 +9,8 @@ import { Etiqueta } from '@/componentes/etiqueta'
 import { ROTULO_DA_SITUACAO } from '@/lib/situacao-do-caso'
 
 /**
- * Acesso do cliente (Anexo I, 1.d).
+ * Acesso do cliente ao portal. Desde 10/12/2026 não depende do contrato
+ * assinado (pedido do escritório): liberado = cliente ativo com e-mail.
  *
  * "Sem e-mail" vem antes de tudo, e em vermelho: o código de entrada do
  * cliente vai por e-mail, então cadastro sem e-mail nunca vira consulta.
@@ -24,7 +25,7 @@ export function EtiquetaDeAcesso({
 }) {
   if (!temEmail) return <Etiqueta tom="erro">Sem e-mail</Etiqueta>
   if (acessoLiberado) return <Etiqueta tom="ok">Liberado</Etiqueta>
-  return <Etiqueta tom="atencao">Aguardando assinatura</Etiqueta>
+  return <Etiqueta tom="atencao">Bloqueado</Etiqueta>
 }
 
 /**

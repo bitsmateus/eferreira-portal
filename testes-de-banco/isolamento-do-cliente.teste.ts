@@ -15,7 +15,12 @@
  */
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { PerfilUsuario, SituacaoUsuario, TipoDocumento, TipoPessoa } from '@prisma/client'
+import {
+  PerfilUsuario,
+  SituacaoCliente,
+  TipoDocumento,
+  TipoPessoa,
+} from '@prisma/client'
 
 // O envio de e-mail é o único ponto substituído: é por ele que o teste lê o
 // código que o cliente receberia. Tudo o mais — banco, hash, filtros de
@@ -40,7 +45,7 @@ import {
   pedirCodigo,
 } from '@/lib/acesso-do-cliente'
 import { meusCasos, meusDocumentos } from '@/lib/area-do-cliente'
-import { registrarAssinatura, revogarAcesso } from '@/lib/assinatura'
+import { registrarAssinatura } from '@/lib/assinatura'
 import { SemAutorizacao } from '@/lib/autorizacao'
 import { obterCaso } from '@/lib/casos'
 import { obterCliente } from '@/lib/clientes'
@@ -263,10 +268,13 @@ describe('colar o id alheio na URL não abre nada', () => {
   })
 })
 
-describe('o contrato assinado é o gatilho (Anexo I, 1.d)', () => {
-  it('sem contrato assinado, a sessão não consulta nada', async () => {
+// Até 10/12/2026 o contrato assinado era o gatilho (Anexo I, 1.d). O
+// escritório retirou essa condição; o isolamento entre clientes continua.
+describe('sem contrato assinado, o isolamento continua', () => {
+  it('sem contrato assinado, a sessão consulta só os próprios casos', async () => {
     const semContrato = { ...sessaoDoCliente(a), contratoAssinado: false }
-    await expect(meusCasos(semContrato)).rejects.toBeInstanceOf(SemAutorizacao)
+    const casos = await meusCasos(semContrato)
+    expect(casos.map((caso) => caso.id)).toEqual([a.casoId])
   })
 
   it('sessão de cliente sem vínculo também não', async () => {
@@ -346,19 +354,40 @@ describe('entrada por código enviado ao e-mail', () => {
     expect(legitima.situacao).toBe('confere')
   })
 
-  it('cliente sem contrato assinado não recebe código nenhum', async () => {
+  // Pedido do escritório, 10/12/2026: o contrato assinado deixou de ser
+  // condição. O isolamento continua o mesmo — só os PRÓPRIOS casos.
+  it('cliente sem contrato assinado também recebe o código', async () => {
     await prisma.cliente.update({
       where: { id: a.clienteId },
       data: { contratoAssinadoEm: null },
     })
 
-    enviados.length = 0
-    await pedirCodigo(DOCUMENTO_A, { enderecoIp: '198.51.100.12' })
-    expect(enviados).toHaveLength(0)
+    const codigo = await pedirCodigoComJanelaLimpa(
+      DOCUMENTO_A,
+      a.clienteId,
+      '198.51.100.12',
+    )
+    expect((await conferirCodigo(DOCUMENTO_A, codigo)).situacao).toBe('confere')
 
     await prisma.cliente.update({
       where: { id: a.clienteId },
       data: { contratoAssinadoEm: new Date('2026-02-12T12:00:00.000Z') },
+    })
+  })
+
+  it('cliente desativado não recebe código nenhum', async () => {
+    await prisma.cliente.update({
+      where: { id: a.clienteId },
+      data: { situacao: SituacaoCliente.INATIVO },
+    })
+
+    enviados.length = 0
+    await pedirCodigo(DOCUMENTO_A, { enderecoIp: '198.51.100.17' })
+    expect(enviados).toHaveLength(0)
+
+    await prisma.cliente.update({
+      where: { id: a.clienteId },
+      data: { situacao: SituacaoCliente.ATIVO },
     })
   })
 
@@ -403,8 +432,8 @@ describe('entrada por código enviado ao e-mail', () => {
 // Registrar e revogar
 // ---------------------------------------------------------------------------
 
-describe('o operador registra e revoga a assinatura', () => {
-  it('registrar libera; revogar corta na hora', async () => {
+describe('o operador registra a assinatura', () => {
+  it('registrar grava a data, só como informação', async () => {
     await prisma.cliente.update({
       where: { id: a.clienteId },
       data: { contratoAssinadoEm: null },
@@ -423,28 +452,6 @@ describe('o operador registra e revoga a assinatura', () => {
       select: { contratoAssinadoEm: true },
     })
     expect(liberado?.contratoAssinadoEm).not.toBeNull()
-
-    const revogacao = await revogarAcesso(sessaoDaEquipe, a.clienteId, EMAIL_DO_OPERADOR)
-    expect(revogacao.situacao).toBe('revogado')
-
-    const depois = await prisma.cliente.findUnique({
-      where: { id: a.clienteId },
-      select: { contratoAssinadoEm: true },
-    })
-    expect(depois?.contratoAssinadoEm).toBeNull()
-
-    // O usuário do cliente deixa de estar ativo, então a sessão dele morre na
-    // próxima requisição (exigirSessaoDeCliente relê isto do banco).
-    const usuario = await prisma.usuario.findUnique({
-      where: { id: a.usuarioId },
-      select: { situacao: true },
-    })
-    expect(usuario?.situacao).toBe(SituacaoUsuario.INATIVO)
-
-    // E não há mais como pedir código.
-    enviados.length = 0
-    await pedirCodigo(DOCUMENTO_A, { enderecoIp: '198.51.100.15' })
-    expect(enviados).toHaveLength(0)
   })
 
   it('cadastro sem e-mail não vira acesso liberado', async () => {

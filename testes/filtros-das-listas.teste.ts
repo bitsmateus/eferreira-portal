@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { SituacaoCaso, TipoPessoa } from '@prisma/client'
+import { SituacaoCaso, SituacaoCliente, TipoPessoa } from '@prisma/client'
 
 import {
   FILTROS_DE_CLIENTE_VAZIOS,
@@ -68,20 +68,26 @@ describe('filtros de cliente — condição', () => {
     ).toEqual({ AND: [{ tipoPessoa: TipoPessoa.FISICA }] })
   })
 
-  it('acesso liberado é contrato assinado; aguardando é o contrário', () => {
-    expect(
-      condicaoDosFiltrosDeCliente({
-        ...FILTROS_DE_CLIENTE_VAZIOS,
-        acesso: 'liberado',
-      }),
-    ).toEqual({ AND: [{ contratoAssinadoEm: { not: null } }] })
+  // Desde 10/12/2026 o contrato assinado não é condição (pedido do
+  // escritório): liberado é cliente ativo com e-mail, nada sobre contrato.
+  it('acesso liberado é cliente ativo com e-mail, sem olhar o contrato', () => {
+    const condicao = condicaoDosFiltrosDeCliente({
+      ...FILTROS_DE_CLIENTE_VAZIOS,
+      acesso: 'liberado',
+    })
+    expect(condicao).toEqual({
+      AND: [
+        {
+          situacao: SituacaoCliente.ATIVO,
+          AND: [{ email: { not: null } }, { NOT: { email: '' } }],
+        },
+      ],
+    })
+    expect(JSON.stringify(condicao)).not.toContain('contratoAssinadoEm')
+  })
 
-    expect(
-      condicaoDosFiltrosDeCliente({
-        ...FILTROS_DE_CLIENTE_VAZIOS,
-        acesso: 'aguardando',
-      }),
-    ).toEqual({ AND: [{ contratoAssinadoEm: null }] })
+  it('o filtro antigo "aguardando" assinatura não existe mais', () => {
+    expect(lerFiltrosDeCliente({ acesso: 'aguardando' }).acesso).toBe('')
   })
 
   // Cadastro com e-mail em branco é tão sem acesso quanto o sem e-mail

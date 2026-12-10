@@ -20,8 +20,9 @@ export default async function LayoutDaAreaDoCliente({
   children: React.ReactNode
 }) {
   // Regra 2 e regra 3: a barreira que vale é esta. O middleware apenas evita
-  // que a página comece a montar; quem confirma perfil, vínculo e contrato
-  // assinado é o banco, a cada requisição.
+  // que a página comece a montar; quem confirma perfil, vínculo e cliente
+  // ativo é o banco, a cada requisição. (O contrato assinado deixou de ser
+  // condição em 10/12/2026, a pedido do escritório.)
   let sessao
   try {
     sessao = await exigirSessaoDeCliente()

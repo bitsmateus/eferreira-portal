@@ -326,7 +326,8 @@ describe('consulta por CPF ou CNPJ (Anexo I, 3.b)', () => {
     expect(cliente['documento']).toBe(DOCUMENTO_EXISTENTE)
     expect(cliente['documentoFormatado']).toBe('529.982.247-25')
     expect(cliente['tipoPessoa']).toBe('FISICA')
-    // Sem contrato assinado, o cliente não entra no portal — e a API diz isso.
+    // A API informa a data da assinatura do contrato (só informação: desde
+    // 10/12/2026 ela não decide o acesso ao portal).
     expect(cliente['contratoAssinadoEm']).toBeNull()
 
     const casos = corpo['casos'] as Record<string, unknown>[]

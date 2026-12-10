@@ -121,7 +121,6 @@ export default async function PaginaDeClientes({
                 >
                   <option value="">Todos</option>
                   <option value="liberado">Liberado</option>
-                  <option value="aguardando">Aguardando assinatura</option>
                   <option value="sem_email">Sem e-mail no cadastro</option>
                 </select>
               </div>

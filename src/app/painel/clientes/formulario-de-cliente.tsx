@@ -1097,8 +1097,8 @@ export function FormularioDeCliente({
                 para receber contrato, procuração e declaração.
               </p>
               <p>
-                <b className="text-texto">Acesso ainda bloqueado.</b> O cliente só entra
-                depois que o contrato for assinado — Anexo I, 1.d.
+                <b className="text-texto">Acesso ao portal liberado.</b> Com e-mail no
+                cadastro, o cliente já consulta os próprios casos pelo CPF ou CNPJ.
               </p>
             </div>
           </div>
